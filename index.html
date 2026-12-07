@@ -3,12 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prayer Time Tracker</title>
+<title>My Christian Life</title>
 <style>
-:root{--bg:#f7f5f0;--card:#fff;--text:#1f2937;--muted:#6b7280;--accent:#3d5a80;--stop:#b5483a;--line:#e5e1d8;--bar:#9db4d0;
+:root{--bg:#f3ecdf;--card:#fbf7ef;--text:#3b3228;--muted:#7d705f;--accent:#8b6f47;--stop:#b5483a;--line:#e2d8c6;--bar:#c9b48f;color-scheme:light;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181d;--card:#1f242b;--text:#e8eaed;--muted:#9aa3ad;--accent:#7ea2d1;--stop:#d9715f;--line:#2e353e;--bar:#4a6688;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#15181d;--card:#1f242b;--text:#e8eaed;--muted:#9aa3ad;--accent:#7ea2d1;--stop:#d9715f;--line:#2e353e;--bar:#4a6688;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.4}
 main{max-width:560px;margin:0 auto;padding:20px 16px 110px}
@@ -81,15 +79,21 @@ button.main.small{width:auto;flex:1;padding:10px;font-size:1rem}
 .authcard .main{margin-top:14px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--text);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:.9rem;max-width:90%}
 .fpanel textarea{width:100%;font:inherit;font-size:14px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+.today{text-align:center}
+.todaytot{font-size:2.2rem;font-weight:600;font-variant-numeric:tabular-nums}
 </style>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="My Christian Life">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"></script>
 </head>
 <body>
 <main>
-  <h1>Prayer Time Tracker</h1>
+  <h1>My Christian Life</h1>
 
   <div class="viewport" id="viewport"><div class="track" id="track">
   <section class="view" id="view-timer">
+  <div class="card today"><h2>Prayer time today</h2><div class="todaytot" id="todayTotal">0m</div></div>
   <div class="card">
     <div class="timer" id="timer">00:00:00</div>
     <button class="main" id="toggle">Start prayer</button>
@@ -167,7 +171,7 @@ button.main.small{width:auto;flex:1;padding:10px;font-size:1rem}
 
 <div id="auth">
   <form class="card authcard" id="authForm">
-    <h1>Prayer Time Tracker</h1>
+    <h1>My Christian Life</h1>
     <label for="authEmail">Email</label>
     <input id="authEmail" type="email" autocomplete="email" required>
     <label for="authPw">Password</label>
@@ -265,6 +269,7 @@ function render(){
   var today = dayKey(Date.now());
   var todaySec = sessions.filter(function(s){ return dayKey(s.start)===today; })
                          .reduce(function(a,s){ return a+s.seconds; }, 0);
+  document.getElementById("todayTotal").textContent = todaySec ? human(todaySec) : "0m";
   var items = [
     ["Total time", human(total)], ["Prayers", String(count)],
     ["Today", human(todaySec)], ["Average", human(avg)],
