@@ -32,12 +32,12 @@ button.main.running{background:var(--stop)}
 .del{background:none;border:0;color:var(--muted);cursor:pointer;font-size:1rem;padding:6px}
 .empty{color:var(--muted);text-align:center;padding:12px}
 .warn{font-size:.8rem;color:var(--muted);margin-top:8px}
-nav.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:10;display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 4px 16px rgba(0,0,0,.12)}
-button.tab{flex:none;width:64px;display:flex;justify-content:center;align-items:center;background:none;border:0;padding:2px;color:var(--muted);cursor:pointer}
-button.tab svg{width:48px;height:48px;padding:10px;border-radius:50%;transition:background .2s;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:10;display:flex;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:6px 6px 5px;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+button.tab{flex:none;width:64px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:none;border:0;padding:2px;color:var(--muted);cursor:pointer}
+button.tab svg{width:40px;height:40px;padding:8px;border-radius:50%;transition:background .2s;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 button.tab.active{color:var(--accent)}
 button.tab{position:relative;z-index:1;transition:color .25s}
-.pill{position:absolute;top:8px;left:38px;margin-left:-24px;width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--accent) 20%,transparent);transition:left .3s cubic-bezier(.4,0,.2,1);z-index:0}
+.pill{position:absolute;top:8px;left:38px;margin-left:-20px;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--accent) 20%,transparent);transition:left .3s cubic-bezier(.4,0,.2,1);z-index:0}
 @media (prefers-reduced-motion:reduce){.pill,button.tab{transition:none}}
 .viewport{overflow:hidden;margin:0 -16px}
 html,body{touch-action:pan-y}
@@ -67,8 +67,8 @@ html,body{touch-action:pan-y}
 button.main.small{width:auto;flex:1;padding:10px;font-size:1rem}
 .sdot{fill:var(--accent);stroke:var(--card);stroke-width:3}
 .stxt{fill:var(--text);font-size:13px;font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:4px}
-.track{display:flex;width:200%;will-change:transform}
-.view{width:50%;flex:none;padding:0 16px}
+.track{display:flex;width:300%;will-change:transform}
+.view{width:33.3334%;flex:none;padding:0 16px}
 .view.clipped{height:0;overflow:hidden;visibility:hidden}
 @media (prefers-reduced-motion:reduce){#track{transition:none!important}}
 #auth{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -77,10 +77,33 @@ button.main.small{width:auto;flex:1;padding:10px;font-size:1rem}
 .authcard label{display:block;font-size:.8rem;color:var(--muted);margin:10px 0 4px}
 .authcard input{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
 .authcard .main{margin-top:14px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--text);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:.9rem;max-width:90%}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(108px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--text);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:.9rem;max-width:90%}
 .fpanel textarea{width:100%;font:inherit;font-size:14px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
-.today{text-align:center}
-.todaytot{font-size:2.2rem;font-weight:600;font-variant-numeric:tabular-nums}
+.todaytot{text-align:center;font-size:2.2rem;font-weight:600;font-variant-numeric:tabular-nums}
+.tlabel{font-size:.7rem;font-weight:600;line-height:1;margin-top:4px;padding-bottom:3px}
+.week,.calgrid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.wl,.cn{width:36px;height:36px;line-height:36px;border-radius:50%;margin:0 auto;font-weight:600;font-size:.95rem}
+.wl.today,.cn.today{background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent)}
+.wc{height:16px;line-height:16px;font-size:.8rem;font-weight:700;color:var(--accent);margin-top:2px}
+.ck{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 4px;font:inherit;color:var(--text);cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+.ck:last-child{border-bottom:0}
+.ck .box{width:26px;height:26px;flex:none;border-radius:50%;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;font-size:.85rem;color:#fff;transition:background .2s,border-color .2s}
+.ck.on .box{background:var(--accent);border-color:var(--accent)}
+.ck.on .lt{color:var(--muted);text-decoration:line-through}
+.calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.calhead h2{margin:0}
+.calnav button{background:none;border:1px solid var(--line);border-radius:10px;color:var(--text);font-size:1.1rem;width:36px;height:34px;cursor:pointer;margin-left:6px}
+.calgrid{row-gap:6px}
+.ch{font-size:.75rem;color:var(--muted);font-weight:600;padding-bottom:4px}
+.calview{overflow:hidden}
+.caltrack{display:flex;width:300%;transform:translateX(-33.3334%)}
+.calpage{width:33.3334%;flex:none}
+.cd{min-height:54px;cursor:pointer}
+.cn.sel{box-shadow:inset 0 0 0 2px var(--accent)}
+.hint{display:block;font-size:.75rem;color:var(--muted);margin-top:2px}
+.grp{margin:22px 4px 10px;font-size:1.05rem;font-weight:700}
+.grp:first-child{margin-top:4px}
+.stat.wide{grid-column:1/-1}
 </style>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
@@ -93,6 +116,8 @@ button.main.small{width:auto;flex:1;padding:10px;font-size:1rem}
 
   <div class="viewport" id="viewport"><div class="track" id="track">
   <section class="view" id="view-timer">
+  <div class="card"><h2>This week</h2><div class="week" id="weekRow"></div></div>
+  <div class="card"><h2>Daily checklist</h2><div id="checklist"></div></div>
   <div class="card today"><h2>Prayer time today</h2><div class="todaytot" id="todayTotal">0m</div></div>
   <div class="card">
     <div class="timer" id="timer">00:00:00</div>
@@ -111,7 +136,20 @@ button.main.small{width:auto;flex:1;padding:10px;font-size:1rem}
   </div>
   </section>
 
+  <section class="view clipped" id="view-cal">
+  <div class="card">
+    <div class="calhead"><h2 id="calTitle"></h2><div class="calnav"><button id="calPrev" aria-label="Previous month">&#8249;</button><button id="calNext" aria-label="Next month">&#8250;</button></div></div>
+    <div class="calview" id="calView"><div class="caltrack" id="calTrack">
+      <div class="calgrid calpage" id="calPg0"></div><div class="calgrid calpage" id="calPg1"></div><div class="calgrid calpage" id="calPg2"></div>
+    </div></div>
+  </div>
+  <div class="card"><h2 id="dayTitle"></h2><div id="dayList"></div></div>
+  </section>
+
   <section class="view clipped" id="view-stats">
+  <h3 class="grp">Daily checklist</h3>
+  <div class="card"><div class="stats"><div class="stat wide"><b id="yearDays">0</b><span id="yearLbl">Days completed</span></div></div></div>
+  <h3 class="grp">Prayer</h3>
   <div class="card">
     <h2>Statistics</h2>
     <div class="stats" id="stats"></div>
@@ -143,8 +181,8 @@ button.main.small{width:auto;flex:1;padding:10px;font-size:1rem}
     <div id="history"></div>
     <div class="warn">Your prayers are saved to your account and sync across your devices.</div>
   </div>
+  <h3 class="grp">Account</h3>
   <div class="card">
-    <h2>Account</h2>
     <div class="note" id="acct"></div>
     <button class="linkbtn" id="signOut" style="margin:6px 0 0">Sign out</button>
     <button class="linkbtn" id="impBtn">Import data from the old version</button>
@@ -161,11 +199,17 @@ button.main.small{width:auto;flex:1;padding:10px;font-size:1rem}
 
 <nav class="tabbar">
   <span class="pill" id="pill"></span>
-  <button class="tab active" id="tab-timer" aria-label="Timer" title="Timer">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+  <button class="tab active" id="tab-timer" aria-label="Home" title="Home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+    <span class="tlabel">Home</span>
+  </button>
+  <button class="tab" id="tab-cal" aria-label="Calendar" title="Calendar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+    <span class="tlabel">Calendar</span>
   </button>
   <button class="tab" id="tab-stats" aria-label="Stats" title="Stats">
     <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="20" x2="6" y2="12"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="18" y1="20" x2="18" y2="9"/></svg>
+    <span class="tlabel">Stats</span>
   </button>
 </nav>
 
@@ -260,6 +304,7 @@ function render(){
   btn.textContent = activeStart === null ? "Start prayer" : "Stop prayer";
   btn.className = "main" + (activeStart === null ? "" : " running");
   updateTimer();
+  renderDaily();
 
   // statistics
   var total = sessions.reduce(function(a,s){ return a+s.seconds; }, 0);
@@ -316,6 +361,7 @@ function render(){
 
   // history, newest first
   var list = sessions.filter(passes).sort(cmp);
+  var shown = showAllHistory ? list : list.slice(0, 10); // show 10 until "Show all" is tapped
   var labels = { newest: "Newest first", oldest: "Oldest first", longest: "Longest first", shortest: "Shortest first" };
   var notes = [];
   if (sortMode !== "newest") notes.push(labels[sortMode]);
@@ -323,46 +369,44 @@ function render(){
   document.getElementById("histNote").textContent = notes.join(", ");
   document.getElementById("fSort").value = sortMode;
   document.getElementById("fbadge").hidden = !(filtering() || sortMode !== "newest");
-  document.getElementById("history").innerHTML = list.length ? list.map(function(s){
+  document.getElementById("history").innerHTML = list.length ? shown.map(function(s){
     var dt = new Date(s.start);
     var when = dt.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"});
     var time = dt.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
     var confirming = window.__confirmDel === s.id;
     return '<div class="row"><div><b>'+human(s.seconds)+'</b><small>'+when+' at '+time+'</small></div>'+
       '<button class="del" data-id="'+s.id+'">'+(confirming?"Tap again to delete":"✕")+'</button></div>';
-  }).join("") : '<div class="empty">'+(sessions.length ? 'No prayers match these filters.' : 'No prayers yet. Press Start when you begin.')+'</div>';
+  }).join("") + (list.length > shown.length ? '<button class="linkbtn" id="showAll">Show all (' + list.length + ')</button>' : "") : '<div class="empty">'+(sessions.length ? 'No prayers match these filters.' : 'No prayers yet. Press Start when you begin.')+'</div>';
 }
 
 document.getElementById("toggle").addEventListener("click", function(){
   if (activeStart === null) start(); else stop();
 });
 document.getElementById("history").addEventListener("click", function(e){
+  if (e.target.closest("#showAll")){ showAllHistory = true; render(); return; }
   var t = e.target.closest(".del");
   if (t) removeSession(t.getAttribute("data-id"));
 });
 
 var track = document.getElementById("track");
 var viewport = document.getElementById("viewport");
-var panes = [document.getElementById("view-timer"), document.getElementById("view-stats")];
-var tabBtns = [document.getElementById("tab-timer"), document.getElementById("tab-stats")];
+var panes = [document.getElementById("view-timer"), document.getElementById("view-cal"), document.getElementById("view-stats")];
+var tabBtns = [document.getElementById("tab-timer"), document.getElementById("tab-cal"), document.getElementById("tab-stats")];
 var pillEl = document.getElementById("pill");
-var current = 0, settleTimer = null;
+var N = panes.length, current = 0, settleTimer = null;
 var PILL_START = 38, PILL_STEP = 64;
 
 function paintTabs(){
-  tabBtns[0].className = "tab" + (current === 0 ? " active" : "");
-  tabBtns[1].className = "tab" + (current === 1 ? " active" : "");
+  tabBtns.forEach(function(b, i){ b.className = "tab" + (i === current ? " active" : ""); });
 }
-// show both screens so the next one can slide in beside the current one
+// show every screen so the next one can slide in beside the current one
 function reveal(){
   clearTimeout(settleTimer);
-  panes[0].classList.remove("clipped");
-  panes[1].classList.remove("clipped");
+  panes.forEach(function(p){ p.classList.remove("clipped"); });
 }
-// after sliding, collapse the hidden screen so the page is only as tall as the visible one
+// after sliding, collapse the hidden screens so the page is only as tall as the visible one
 function settle(changed){
-  panes[current].classList.remove("clipped");
-  panes[1 - current].classList.add("clipped");
+  panes.forEach(function(p, i){ p.classList.toggle("clipped", i !== current); });
   if (changed) window.scrollTo(0, 0);
 }
 function goTo(index){
@@ -370,18 +414,18 @@ function goTo(index){
   current = index;
   reveal();
   track.style.transition = "transform .35s cubic-bezier(.22,.8,.3,1)";
-  track.style.transform = "translateX(" + (-index * 50) + "%)";
+  track.style.transform = "translateX(" + (-index * 100 / N) + "%)";
   pillEl.style.transition = "";
   pillEl.style.left = (PILL_START + index * PILL_STEP) + "px";
   paintTabs();
   settleTimer = setTimeout(function(){ settle(changed); }, 380);
 }
-function showTab(name){ goTo(name === "stats" ? 1 : 0); }
+tabBtns.forEach(function(b, i){ b.addEventListener("click", function(){ goTo(i); }); });
 
 // swipe: the screens follow your finger, then snap to the nearest one on release
 var drag = null;
 document.addEventListener("pointerdown", function(e){
-  if (e.target.closest && e.target.closest("#chart, #fpanel, #addPanel")) return; // the chart and filter panel handle their own touches
+  if (e.target.closest && e.target.closest("#chart, #fpanel, #addPanel")) return;
   if (e.pointerType === "mouse") return;
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: Date.now(), vx: 0, dx: 0, locked: false };
 });
@@ -405,12 +449,12 @@ document.addEventListener("pointermove", function(e){
   drag.vx = drag.vx * 0.5 + inst * 0.5;
   drag.lx = e.clientX; drag.lt = now;
   drag.dx = e.clientX - drag.x;
-  var w = viewport.clientWidth;
+  var w = viewport.clientWidth, last = (N - 1) * w;
   var off = -current * w + drag.dx;
-  if (off > 0) off = off * 0.35;                       // resist pulling past the first screen
-  else if (off < -w) off = -w + (off + w) * 0.35;      // and past the last one
+  if (off > 0) off = off * 0.35;                              // resist pulling past the first screen
+  else if (off < -last) off = -last + (off + last) * 0.35;    // and past the last one
   track.style.transform = "translateX(" + off + "px)";
-  var p = Math.min(1, Math.max(0, -off / w));
+  var p = Math.min(N - 1, Math.max(0, -off / w));
   pillEl.style.left = (PILL_START + p * PILL_STEP) + "px";
 });
 function endDrag(e, cancelled){
@@ -419,19 +463,18 @@ function endDrag(e, cancelled){
   if (!d.locked) return;
   var w = viewport.clientWidth, target = current;
   if (!cancelled){
-    if (current === 0 && (d.dx < -w * 0.25 || d.vx < -0.4)) target = 1;
-    else if (current === 1 && (d.dx > w * 0.25 || d.vx > 0.4)) target = 0;
+    if (d.dx < -w * 0.25 || d.vx < -0.4) target = Math.min(current + 1, N - 1);
+    else if (d.dx > w * 0.25 || d.vx > 0.4) target = Math.max(current - 1, 0);
   }
   goTo(target);
 }
 document.addEventListener("pointerup", function(e){ endDrag(e, false); });
 document.addEventListener("pointercancel", function(e){ endDrag(e, true); });
-document.getElementById("tab-timer").addEventListener("click", function(){ showTab("timer"); });
-document.getElementById("tab-stats").addEventListener("click", function(){ showTab("stats"); });
 
 // tap Longest to sort the history from longest to shortest
 // sorting and filtering the history (the saved records are never changed)
 var sortMode = "newest";
+var showAllHistory = false;
 var filt = { from: "", to: "", tFrom: "", tTo: "" };
 function filtering(){ return !!(filt.from || filt.to || filt.tFrom || filt.tTo); }
 function toMin(v){ var p = v.split(":"); return Number(p[0]) * 60 + Number(p[1]); }
@@ -536,6 +579,125 @@ document.getElementById("aSave").addEventListener("click", function(){
   });
 });
 
+// ---------- daily checklist, week view and calendar ----------
+var ITEMS = [["bible", "Bible reading"], ["prayer", "Prayer"], ["meditation", "Meditation"]];
+var LETTERS = ["S", "M", "T", "W", "T", "F", "S"];
+var done = {};                 // saved checklist taps, for example done["2026-12-07"] = { bible: true }
+var prayerSecs = {};           // seconds prayed per day, worked out from the saved prayers
+var calMonth = { y: new Date().getFullYear(), m: new Date().getMonth() };
+var selectedDay = dayKey(Date.now());
+
+function setDone(day, item, val){
+  if (!done[day]) done[day] = {};
+  if (val) done[day][item] = true; else delete done[day][item];
+}
+// prayer completes by itself when a prayer was logged that day; the other items are tapped
+function isDone(day, item){ return item === "prayer" ? !!prayerSecs[day] : !!(done[day] && done[day][item]); }
+function isDayComplete(key){ return ITEMS.every(function(it){ return isDone(key, it[0]); }); }
+function rowsHTML(key){
+  return ITEMS.map(function(it){
+    var on = isDone(key, it[0]), hint = "";
+    if (it[0] === "prayer") hint = '<small class="hint">' + (on ? "Logged: " + human(prayerSecs[key]) : "Completes when you log a prayer") + '</small>';
+    return '<button class="ck' + (on ? ' on' : '') + '" data-item="' + it[0] + '"><span class="box">' + (on ? '\u2713' : '') + '</span><span class="cl"><span class="lt">' + it[1] + '</span>' + hint + '</span></button>';
+  }).join("");
+}
+function monthHTML(y, m, todayKey){
+  var first = new Date(y, m, 1).getDay(), count = new Date(y, m + 1, 0).getDate(), cells = 0;
+  var g = LETTERS.map(function(l){ return '<div class="ch">' + l + '</div>'; }).join("");
+  for (var b = 0; b < first; b++){ g += '<div class="cd"></div>'; cells++; }
+  for (var n = 1; n <= count; n++){
+    var key = y + "-" + pad(m + 1) + "-" + pad(n);
+    g += '<div class="cd" data-day="' + key + '"><div class="cn' + (key === todayKey ? ' today' : '') + (key === selectedDay ? ' sel' : '') + '">' + n + '</div><div class="wc">' + (isDayComplete(key) ? '\u2713' : '') + '</div></div>';
+    cells++;
+  }
+  while (cells < 42){ g += '<div class="cd"></div>'; cells++; }   // always 6 rows so every month is the same height
+  return g;
+}
+function renderDaily(){
+  var todayKey = dayKey(Date.now());
+  prayerSecs = {};
+  sessions.forEach(function(s){ var k = dayKey(s.start); prayerSecs[k] = (prayerSecs[k] || 0) + s.seconds; });
+  // this week, Sunday to Saturday
+  var sun = new Date(); sun.setHours(0, 0, 0, 0); sun.setDate(sun.getDate() - sun.getDay());
+  var w = "";
+  for (var i = 0; i < 7; i++){
+    var d = new Date(sun); d.setDate(sun.getDate() + i);
+    var k = dayKey(d.getTime());
+    w += '<div><div class="wl' + (k === todayKey ? ' today' : '') + '">' + LETTERS[i] + '</div><div class="wc">' + (isDayComplete(k) ? '\u2713' : '') + '</div></div>';
+  }
+  document.getElementById("weekRow").innerHTML = w;
+  var yr = String(new Date().getFullYear()), fullDays = 0;
+  Object.keys(done).forEach(function(k){ if (k.slice(0, 4) === yr && isDayComplete(k)) fullDays++; });
+  document.getElementById("yearDays").textContent = String(fullDays);
+  document.getElementById("yearLbl").textContent = "Days completed in " + yr;
+  document.getElementById("checklist").innerHTML = rowsHTML(todayKey);
+  // calendar: previous, current and next month sit side by side so swiping can slide between them
+  for (var p = 0; p < 3; p++){
+    var d0 = new Date(calMonth.y, calMonth.m + p - 1, 1);
+    document.getElementById("calPg" + p).innerHTML = monthHTML(d0.getFullYear(), d0.getMonth(), todayKey);
+  }
+  document.getElementById("calTitle").textContent = new Date(calMonth.y, calMonth.m, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  // the card for the selected day
+  var sd = selectedDay.split("-");
+  document.getElementById("dayTitle").textContent = new Date(Number(sd[0]), Number(sd[1]) - 1, Number(sd[2])).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  document.getElementById("dayList").innerHTML = rowsHTML(selectedDay);
+}
+async function loadChecks(){
+  var all = [], from = 0, step = 1000;
+  while (true){
+    var r = await sb.from("checklist_completions").select("day,item")
+      .order("day").order("item").range(from, from + step - 1);
+    if (r.error){ showToast("Could not load your checklist: " + r.error.message); return; }
+    all = all.concat(r.data);
+    if (r.data.length < step) break;
+    from += step;
+  }
+  done = {};
+  all.forEach(function(r){ if (r.item !== "prayer") setDone(r.day, r.item, true); });
+  render();
+}
+async function toggleItem(item, day){
+  if (item === "prayer"){ showToast("Prayer completes automatically when you log a prayer."); return; }
+  if (day > dayKey(Date.now())){ showToast("You can't change a day that hasn't happened yet."); return; }
+  var had = !!(done[day] && done[day][item]);
+  setDone(day, item, !had); render();          // update the screen right away
+  var r = had ? await sb.from("checklist_completions").delete().eq("day", day).eq("item", item)
+              : await sb.from("checklist_completions").insert({ day: day, item: item });
+  if (r.error){ setDone(day, item, had); render(); showToast("Could not save: " + r.error.message); }
+}
+document.getElementById("checklist").addEventListener("click", function(e){
+  var b = e.target.closest(".ck");
+  if (b) toggleItem(b.getAttribute("data-item"), dayKey(Date.now()));
+});
+document.getElementById("dayList").addEventListener("click", function(e){
+  var b = e.target.closest(".ck");
+  if (b) toggleItem(b.getAttribute("data-item"), selectedDay);
+});
+document.getElementById("calView").addEventListener("click", function(e){
+  var c = e.target.closest(".cd[data-day]");
+  if (c){ selectedDay = c.getAttribute("data-day"); renderDaily(); }
+});
+
+// month sliding: the three months follow your finger, then glide into place
+var calTrack = document.getElementById("calTrack"), calView = document.getElementById("calView");
+var CAL_REST = "translateX(-33.3334%)", calBusy = false;
+function slideMonth(dir){                          // dir: 1 = next month, -1 = previous month
+  if (calBusy) return;
+  calBusy = true;
+  calTrack.style.transition = "transform .32s cubic-bezier(.22,.8,.3,1)";
+  calTrack.style.transform = "translateX(" + (dir === 1 ? "-66.6667%" : "0%") + ")";
+  setTimeout(function(){
+    var d = new Date(calMonth.y, calMonth.m + dir, 1);
+    calMonth = { y: d.getFullYear(), m: d.getMonth() };
+    calTrack.style.transition = "none";
+    renderDaily();                                 // re-centre on the new month
+    calTrack.style.transform = CAL_REST;
+    calBusy = false;
+  }, 340);
+}
+document.getElementById("calPrev").addEventListener("click", function(){ slideMonth(-1); });
+document.getElementById("calNext").addEventListener("click", function(){ slideMonth(1); });
+
 // startup: restore saved data, resume a prayer left running
 sessions = []; // filled from the database after login
 var saved = load(KEY_ACTIVE, null);
@@ -568,6 +730,7 @@ async function loadData(){
   }
   sessions = all.map(rowToSession);
   render();
+  loadChecks();
 }
 async function addSession(start, seconds){
   var r = await sb.from("prayers")
@@ -600,7 +763,7 @@ sb.auth.onAuthStateChange(function(event, session){
   document.getElementById("auth").hidden = signedIn;
   document.getElementById("acct").textContent = signedIn ? "Signed in as " + session.user.email : "";
   if (signedIn){ if (event === "INITIAL_SESSION" || event === "SIGNED_IN") setTimeout(loadData, 0); }
-  else { sessions = []; render(); }
+  else { sessions = []; done = {}; render(); }
 });
 document.addEventListener("visibilitychange", function(){ if (!document.hidden && signedIn) loadData(); });
 
