@@ -111,6 +111,22 @@ button.main.small{width:auto;flex:1;padding:10px;font-size:1rem}
 .medhead .linkbtn{margin:0;padding:4px 6px}
 .medtext{white-space:pre-wrap;margin-top:6px;line-height:1.5;word-break:break-word}
 .medtext.empty{color:var(--muted)}
+.mrow{border-bottom:1px solid var(--line);padding:12px 2px;cursor:pointer}
+.mrow:last-child{border-bottom:0}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chev{color:var(--muted);font-size:1.3rem;line-height:1;transition:transform .2s}
+.mrow.open .chev{transform:rotate(90deg)}
+.mbody{margin-top:4px;color:var(--muted);line-height:1.5;word-break:break-word}
+.mrow.open .mbody{color:var(--text);white-space:pre-wrap}
+.mrow .linkbtn{display:inline-block;margin:10px 0 0;padding:4px 0}
+.medempty{color:var(--muted);text-align:center;padding:10px}
+[hidden]{display:none!important}
+.medsearch{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px}
+.medsearch:focus{outline:none;border-color:var(--accent)}
+mark{background:color-mix(in srgb,var(--accent) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.calnav button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.mrow.flash{animation:flash 1.6s}
+@keyframes flash{0%,60%{background:color-mix(in srgb,var(--accent) 20%,transparent)}100%{background:transparent}}
 </style>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
@@ -160,6 +176,17 @@ button.main.small{width:auto;flex:1;padding:10px;font-size:1rem}
     <div class="calhead"><h2 id="medTitle"></h2><div class="calnav"><button id="medPrev" aria-label="Previous day">&#8249;</button><button id="medNext" aria-label="Next day">&#8250;</button></div></div>
     <textarea class="medta" id="medText" placeholder="Write your meditation for the day"></textarea>
     <div class="note" id="medStatus" style="margin:8px 0 0"></div>
+  </div>
+  <div class="card">
+    <div class="calhead"><h2>All meditations</h2><div class="calnav"><button id="medJumpBtn" aria-label="Go to a date" title="Go to a date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div></div>
+    <div class="fpanel" id="medJumpPanel" hidden>
+      <label for="medJumpInput">Go to date</label>
+      <div class="frow"><input type="date" id="medJumpInput"><button class="main small" id="medJumpGo">Go</button></div>
+    </div>
+    <input type="search" class="medsearch" id="medSearch" placeholder="Search meditations" autocomplete="off">
+    <div class="note" id="medCount"></div>
+    <div id="medList"></div>
+    <button class="linkbtn" id="medMore" hidden>Show all</button>
   </div>
   </section>
 
@@ -446,7 +473,7 @@ tabBtns.forEach(function(b, i){ b.addEventListener("click", function(){ goTo(i);
 // swipe: the screens follow your finger, then snap to the nearest one on release
 var drag = null;
 document.addEventListener("pointerdown", function(e){
-  if (e.target.closest && e.target.closest("#chart, #fpanel, #addPanel, #medText")) return;
+  if (e.target.closest && e.target.closest("#chart, #fpanel, #addPanel, #medText, #medJumpPanel, #medSearch")) return;
   if (e.pointerType === "mouse") return;
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: Date.now(), vx: 0, dx: 0, locked: false };
 });
@@ -613,11 +640,16 @@ function setDone(day, item, val){
   if (val) done[day][item] = true; else delete done[day][item];
 }
 // prayer completes by itself when a prayer was logged that day; the other items are tapped
-function isDone(day, item){ return item === "prayer" ? !!prayerSecs[day] : !!(done[day] && done[day][item]); }
+function isDone(day, item){
+  if (item === "prayer") return !!prayerSecs[day];
+  if (item === "meditation") return !!(meds[day] && meds[day].trim());
+  return !!(done[day] && done[day][item]);
+}
 function isDayComplete(key){ return ITEMS.every(function(it){ return isDone(key, it[0]); }); }
 function rowsHTML(key){
   return ITEMS.map(function(it){
     var on = isDone(key, it[0]), hint = "";
+    if (it[0] === "meditation") hint = '<small class="hint">' + (on ? "Written" : "Completes when you write a meditation") + '</small>';
     if (it[0] === "prayer") hint = '<small class="hint">' + (on ? "Logged: " + human(prayerSecs[key]) : "Completes when you log a prayer") + '</small>';
     return '<button class="ck' + (on ? ' on' : '') + '" data-item="' + it[0] + '"><span class="box">' + (on ? '\u2713' : '') + '</span><span class="cl"><span class="lt">' + it[1] + '</span>' + hint + '</span></button>';
   }).join("");
@@ -666,6 +698,7 @@ function renderDaily(){
   document.getElementById("dayMedText").textContent = mt ? mt : "Nothing written for this day.";
   document.getElementById("dayMedText").className = "medtext" + (mt ? "" : " empty");
   document.getElementById("dayMedEdit").textContent = mt ? "Edit" : "Write";
+  renderMedList();
 }
 async function loadChecks(){
   var all = [], from = 0, step = 1000;
@@ -678,11 +711,12 @@ async function loadChecks(){
     from += step;
   }
   done = {};
-  all.forEach(function(r){ if (r.item !== "prayer") setDone(r.day, r.item, true); });
+  all.forEach(function(r){ if (r.item !== "prayer" && r.item !== "meditation") setDone(r.day, r.item, true); });
   render();
 }
 async function toggleItem(item, day){
   if (item === "prayer"){ showToast("Prayer completes automatically when you log a prayer."); return; }
+  if (item === "meditation"){ showToast("Meditation completes automatically when you write one in the Meditation tab."); return; }
   if (day > dayKey(Date.now())){ showToast("You can't change a day that hasn't happened yet."); return; }
   var had = !!(done[day] && done[day][item]);
   setDone(day, item, !had); render();          // update the screen right away
@@ -762,6 +796,7 @@ medText.addEventListener("input", function(){
   medDirty = true;
   medStatus.textContent = "";
   if (medText.value.trim()) meds[medDay] = medText.value; else delete meds[medDay];
+  renderMedList();
   clearTimeout(medTimer);
   medTimer = setTimeout(flushMed, 800);
 });
@@ -790,6 +825,107 @@ async function loadMeds(){
   if (!medDirty && document.activeElement !== medText) showMedDay();
   renderDaily();
 }
+
+// the list of all meditations under the editor: search it, jump to a date, tap one to open it
+var medOpen = {}, medShowAll = false, medQuery = "";
+function medDays(){
+  return Object.keys(meds).filter(function(k){ return meds[k] && meds[k].trim(); }).sort().reverse();
+}
+function parseQuery(q){                       // words, or "quoted phrases"; every one must appear
+  var tokens = [], re = /"([^"]+)"|(\S+)/g, m;
+  while ((m = re.exec(q))){ var t = (m[1] || m[2]).trim().toLowerCase(); if (t) tokens.push(t); }
+  return tokens;
+}
+function appendHighlighted(el, text, tokens){
+  if (!tokens.length){ el.appendChild(document.createTextNode(text)); return; }
+  var esc = tokens.map(function(t){ return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); });
+  var re = new RegExp("(" + esc.join("|") + ")", "gi"), last = 0, m;
+  while ((m = re.exec(text))){
+    if (m.index > last) el.appendChild(document.createTextNode(text.slice(last, m.index)));
+    var mk = document.createElement("mark"); mk.textContent = m[0]; el.appendChild(mk);
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) el.appendChild(document.createTextNode(text.slice(last)));
+}
+function snippet(flat, tokens){               // first 100 characters, or 100 around the first match when searching
+  if (!tokens.length) return flat.length > 100 ? flat.slice(0, 100) + "\u2026" : flat;
+  var low = flat.toLowerCase(), pos = -1;
+  tokens.forEach(function(t){ var i = low.indexOf(t); if (i >= 0 && (pos < 0 || i < pos)) pos = i; });
+  var start = Math.max(0, Math.max(pos, 0) - 40), end = Math.min(flat.length, start + 100);
+  return (start > 0 ? "\u2026" : "") + flat.slice(start, end) + (end < flat.length ? "\u2026" : "");
+}
+function renderMedList(){
+  var box = document.getElementById("medList"), more = document.getElementById("medMore");
+  var tokens = parseQuery(medQuery);
+  var rows = medDays().filter(function(k){
+    if (!tokens.length) return true;
+    var low = meds[k].replace(/\s+/g, " ").toLowerCase();
+    return tokens.every(function(t){ return low.indexOf(t) >= 0; });
+  });
+  box.textContent = "";
+  document.getElementById("medCount").textContent = tokens.length ? rows.length + (rows.length === 1 ? " result" : " results") : "";
+  if (!rows.length){
+    box.className = "medempty";
+    box.textContent = tokens.length ? "No meditations match your search." : "Your meditations will appear here as you write them.";
+    more.hidden = true;
+    return;
+  }
+  box.className = "";
+  rows.slice(0, (medShowAll || tokens.length) ? rows.length : 20).forEach(function(k){
+    var open = !!medOpen[k], text = meds[k];
+    var row = document.createElement("div");
+    row.className = "mrow" + (open ? " open" : "");
+    row.setAttribute("data-day", k);
+    var head = document.createElement("div"); head.className = "mhead";
+    var title = document.createElement("b"); title.textContent = dayLabel(k);
+    var chev = document.createElement("span"); chev.className = "chev"; chev.textContent = "\u203A";
+    head.appendChild(title); head.appendChild(chev);
+    var body = document.createElement("div"); body.className = "mbody";
+    appendHighlighted(body, open ? text : snippet(text.replace(/\s+/g, " ").trim(), tokens), tokens);
+    row.appendChild(head); row.appendChild(body);
+    if (open){
+      var edit = document.createElement("button"); edit.className = "linkbtn"; edit.setAttribute("data-edit", k); edit.textContent = "Edit this day";
+      row.appendChild(edit);
+    }
+    box.appendChild(row);
+  });
+  more.hidden = !!tokens.length || medShowAll || rows.length <= 20;
+  more.textContent = "Show all (" + rows.length + ")";
+}
+document.getElementById("medList").addEventListener("click", function(e){
+  var ed = e.target.closest("[data-edit]");
+  if (ed){ flushMed(); medDay = ed.getAttribute("data-edit"); showMedDay(); window.scrollTo(0, 0); return; }
+  var row = e.target.closest(".mrow");
+  if (row){ var k = row.getAttribute("data-day"); medOpen[k] = !medOpen[k]; renderMedList(); }
+});
+document.getElementById("medMore").addEventListener("click", function(){ medShowAll = true; renderMedList(); });
+document.getElementById("medSearch").addEventListener("input", function(e){ medQuery = e.target.value; renderMedList(); });
+
+// calendar button: jump to a date in the list (or the closest earlier entry)
+document.getElementById("medJumpBtn").addEventListener("click", function(){
+  var p = document.getElementById("medJumpPanel");
+  p.hidden = !p.hidden;
+  document.getElementById("medJumpInput").max = dayKey(Date.now());
+});
+document.getElementById("medJumpGo").addEventListener("click", function(){
+  var val = document.getElementById("medJumpInput").value;   // looks like 2026-12-03
+  if (!val) return;
+  medQuery = ""; document.getElementById("medSearch").value = "";
+  var days = medDays();
+  var target = days.filter(function(k){ return k <= val; })[0];
+  if (!target){ showToast("No meditations on or before that date."); renderMedList(); return; }
+  if (target !== val) showToast("Nothing written that day. Showing the closest earlier entry.");
+  if (days.indexOf(target) >= 20) medShowAll = true;
+  medOpen[target] = true;
+  renderMedList();
+  var el = document.querySelector('#medList [data-day="' + target + '"]');
+  if (el){
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.classList.add("flash");
+    setTimeout(function(){ el.classList.remove("flash"); }, 1600);
+  }
+  document.getElementById("medJumpPanel").hidden = true;
+});
 
 // startup: restore saved data, resume a prayer left running
 sessions = []; // filled from the database after login
