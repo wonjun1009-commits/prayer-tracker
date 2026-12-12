@@ -33,11 +33,11 @@ button.main.running{background:var(--stop)}
 .empty{color:var(--muted);text-align:center;padding:12px}
 .warn{font-size:.8rem;color:var(--muted);margin-top:8px}
 nav.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:10;display:flex;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:6px 6px 5px;box-shadow:0 4px 16px rgba(0,0,0,.12)}
-button.tab{flex:none;width:64px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:none;border:0;padding:2px;color:var(--muted);cursor:pointer}
+button.tab{flex:none;width:70px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:none;border:0;padding:2px;color:var(--muted);cursor:pointer}
 button.tab svg{width:40px;height:40px;padding:8px;border-radius:50%;transition:background .2s;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 button.tab.active{color:var(--accent)}
 button.tab{position:relative;z-index:1;transition:color .25s}
-.pill{position:absolute;top:8px;left:38px;margin-left:-20px;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--accent) 20%,transparent);transition:left .3s cubic-bezier(.4,0,.2,1);z-index:0}
+.pill{position:absolute;top:8px;left:41px;margin-left:-20px;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--accent) 20%,transparent);transition:left .3s cubic-bezier(.4,0,.2,1);z-index:0}
 @media (prefers-reduced-motion:reduce){.pill,button.tab{transition:none}}
 .viewport{overflow:hidden;margin:0 -16px}
 html,body{touch-action:pan-y}
@@ -67,8 +67,8 @@ html,body{touch-action:pan-y}
 button.main.small{width:auto;flex:1;padding:10px;font-size:1rem}
 .sdot{fill:var(--accent);stroke:var(--card);stroke-width:3}
 .stxt{fill:var(--text);font-size:13px;font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:4px}
-.track{display:flex;width:300%;will-change:transform}
-.view{width:33.3334%;flex:none;padding:0 16px}
+.track{display:flex;width:400%;will-change:transform}
+.view{width:25%;flex:none;padding:0 16px}
 .view.clipped{height:0;overflow:hidden;visibility:hidden}
 @media (prefers-reduced-motion:reduce){#track{transition:none!important}}
 #auth{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -104,6 +104,13 @@ button.main.small{width:auto;flex:1;padding:10px;font-size:1rem}
 .grp{margin:22px 4px 10px;font-size:1.05rem;font-weight:700}
 .grp:first-child{margin-top:4px}
 .stat.wide{grid-column:1/-1}
+.medta{width:100%;min-height:240px;font:inherit;font-size:16px;line-height:1.5;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;resize:vertical}
+.medta:focus{outline:none;border-color:var(--accent)}
+.medbox{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.medhead{display:flex;justify-content:space-between;align-items:center}
+.medhead .linkbtn{margin:0;padding:4px 6px}
+.medtext{white-space:pre-wrap;margin-top:6px;line-height:1.5;word-break:break-word}
+.medtext.empty{color:var(--muted)}
 </style>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
@@ -143,7 +150,17 @@ button.main.small{width:auto;flex:1;padding:10px;font-size:1rem}
       <div class="calgrid calpage" id="calPg0"></div><div class="calgrid calpage" id="calPg1"></div><div class="calgrid calpage" id="calPg2"></div>
     </div></div>
   </div>
-  <div class="card"><h2 id="dayTitle"></h2><div id="dayList"></div></div>
+  <div class="card"><h2 id="dayTitle"></h2><div id="dayList"></div>
+    <div class="medbox"><div class="medhead"><b>Meditation</b><button class="linkbtn" id="dayMedEdit">Write</button></div><div class="medtext empty" id="dayMedText"></div></div>
+  </div>
+  </section>
+
+  <section class="view clipped" id="view-med">
+  <div class="card">
+    <div class="calhead"><h2 id="medTitle"></h2><div class="calnav"><button id="medPrev" aria-label="Previous day">&#8249;</button><button id="medNext" aria-label="Next day">&#8250;</button></div></div>
+    <textarea class="medta" id="medText" placeholder="Write your meditation for the day"></textarea>
+    <div class="note" id="medStatus" style="margin:8px 0 0"></div>
+  </div>
   </section>
 
   <section class="view clipped" id="view-stats">
@@ -206,6 +223,10 @@ button.main.small{width:auto;flex:1;padding:10px;font-size:1rem}
   <button class="tab" id="tab-cal" aria-label="Calendar" title="Calendar">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
     <span class="tlabel">Calendar</span>
+  </button>
+  <button class="tab" id="tab-med" aria-label="Meditation" title="Meditation">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>
+    <span class="tlabel">Meditation</span>
   </button>
   <button class="tab" id="tab-stats" aria-label="Stats" title="Stats">
     <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="20" x2="6" y2="12"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="18" y1="20" x2="18" y2="9"/></svg>
@@ -390,11 +411,11 @@ document.getElementById("history").addEventListener("click", function(e){
 
 var track = document.getElementById("track");
 var viewport = document.getElementById("viewport");
-var panes = [document.getElementById("view-timer"), document.getElementById("view-cal"), document.getElementById("view-stats")];
-var tabBtns = [document.getElementById("tab-timer"), document.getElementById("tab-cal"), document.getElementById("tab-stats")];
+var panes = [document.getElementById("view-timer"), document.getElementById("view-cal"), document.getElementById("view-med"), document.getElementById("view-stats")];
+var tabBtns = [document.getElementById("tab-timer"), document.getElementById("tab-cal"), document.getElementById("tab-med"), document.getElementById("tab-stats")];
 var pillEl = document.getElementById("pill");
 var N = panes.length, current = 0, settleTimer = null;
-var PILL_START = 38, PILL_STEP = 64;
+var PILL_START = 41, PILL_STEP = 70;
 
 function paintTabs(){
   tabBtns.forEach(function(b, i){ b.className = "tab" + (i === current ? " active" : ""); });
@@ -425,7 +446,7 @@ tabBtns.forEach(function(b, i){ b.addEventListener("click", function(){ goTo(i);
 // swipe: the screens follow your finger, then snap to the nearest one on release
 var drag = null;
 document.addEventListener("pointerdown", function(e){
-  if (e.target.closest && e.target.closest("#chart, #fpanel, #addPanel")) return;
+  if (e.target.closest && e.target.closest("#chart, #fpanel, #addPanel, #medText")) return;
   if (e.pointerType === "mouse") return;
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: Date.now(), vx: 0, dx: 0, locked: false };
 });
@@ -641,6 +662,10 @@ function renderDaily(){
   var sd = selectedDay.split("-");
   document.getElementById("dayTitle").textContent = new Date(Number(sd[0]), Number(sd[1]) - 1, Number(sd[2])).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
   document.getElementById("dayList").innerHTML = rowsHTML(selectedDay);
+  var mt = meds[selectedDay];
+  document.getElementById("dayMedText").textContent = mt ? mt : "Nothing written for this day.";
+  document.getElementById("dayMedText").className = "medtext" + (mt ? "" : " empty");
+  document.getElementById("dayMedEdit").textContent = mt ? "Edit" : "Write";
 }
 async function loadChecks(){
   var all = [], from = 0, step = 1000;
@@ -698,6 +723,74 @@ function slideMonth(dir){                          // dir: 1 = next month, -1 = 
 document.getElementById("calPrev").addEventListener("click", function(){ slideMonth(-1); });
 document.getElementById("calNext").addEventListener("click", function(){ slideMonth(1); });
 
+// ---------- meditation notes ----------
+var meds = {};                       // day -> the text written that day
+var medDay = dayKey(Date.now());
+var medText = document.getElementById("medText"), medStatus = document.getElementById("medStatus");
+var medTimer = null, medDirty = false, medChain = Promise.resolve();
+
+function dayLabel(key){
+  var p = key.split("-");
+  return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+}
+function shiftDay(key, delta){
+  var p = key.split("-");
+  return dayKey(new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + delta).getTime());
+}
+function showMedDay(){
+  document.getElementById("medTitle").textContent = dayLabel(medDay);
+  medText.value = meds[medDay] || "";
+  medStatus.textContent = "";
+  medDirty = false;
+}
+async function saveMed(day, text){
+  medStatus.textContent = "Saving...";
+  var r = text.trim()
+    ? await sb.from("meditations").upsert({ day: day, body: text, updated_at: new Date().toISOString() }, { onConflict: "user_id,day" })
+    : await sb.from("meditations").delete().eq("day", day);
+  if (r.error){ medStatus.textContent = "Could not save: " + r.error.message; return; }
+  if (day === medDay && medText.value === text){ medStatus.textContent = "Saved"; medDirty = false; }
+  renderDaily();
+}
+function flushMed(){
+  if (!medTimer) return;
+  clearTimeout(medTimer); medTimer = null;
+  var day = medDay, text = medText.value;
+  medChain = medChain.then(function(){ return saveMed(day, text); });
+}
+medText.addEventListener("input", function(){
+  medDirty = true;
+  medStatus.textContent = "";
+  if (medText.value.trim()) meds[medDay] = medText.value; else delete meds[medDay];
+  clearTimeout(medTimer);
+  medTimer = setTimeout(flushMed, 800);
+});
+medText.addEventListener("blur", flushMed);
+document.addEventListener("visibilitychange", function(){ if (document.hidden) flushMed(); });
+document.getElementById("medPrev").addEventListener("click", function(){ flushMed(); medDay = shiftDay(medDay, -1); showMedDay(); });
+document.getElementById("medNext").addEventListener("click", function(){
+  if (medDay >= dayKey(Date.now())) return;
+  flushMed(); medDay = shiftDay(medDay, 1); showMedDay();
+});
+// "Edit" on the calendar's day card opens that day in the Meditation tab
+document.getElementById("dayMedEdit").addEventListener("click", function(){
+  flushMed(); medDay = selectedDay; showMedDay(); goTo(2);
+});
+async function loadMeds(){
+  var all = [], from = 0, step = 1000;
+  while (true){
+    var r = await sb.from("meditations").select("day,body").order("day").range(from, from + step - 1);
+    if (r.error){ showToast("Could not load your meditations: " + r.error.message); return; }
+    all = all.concat(r.data);
+    if (r.data.length < step) break;
+    from += step;
+  }
+  meds = {};
+  all.forEach(function(x){ meds[x.day] = x.body; });
+  if (!medDirty && document.activeElement !== medText) showMedDay();
+  renderDaily();
+}
+
 // startup: restore saved data, resume a prayer left running
 sessions = []; // filled from the database after login
 var saved = load(KEY_ACTIVE, null);
@@ -731,6 +824,7 @@ async function loadData(){
   sessions = all.map(rowToSession);
   render();
   loadChecks();
+  loadMeds();
 }
 async function addSession(start, seconds){
   var r = await sb.from("prayers")
@@ -763,7 +857,7 @@ sb.auth.onAuthStateChange(function(event, session){
   document.getElementById("auth").hidden = signedIn;
   document.getElementById("acct").textContent = signedIn ? "Signed in as " + session.user.email : "";
   if (signedIn){ if (event === "INITIAL_SESSION" || event === "SIGNED_IN") setTimeout(loadData, 0); }
-  else { sessions = []; done = {}; render(); }
+  else { sessions = []; done = {}; meds = {}; showMedDay(); render(); }
 });
 document.addEventListener("visibilitychange", function(){ if (!document.hidden && signedIn) loadData(); });
 
