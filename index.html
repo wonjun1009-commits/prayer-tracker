@@ -203,7 +203,7 @@ button.tab{width:clamp(52px,calc((100vw - 24px)/5),70px)}
     <div class="card">
       <div class="calhead"><h2>Bible reading</h2><span class="note" style="margin:0">NKJV</span></div>
       <div class="bible-title" id="bibleDayTitle"></div>
-      <div class="bible-meta" id="biblePlanLabel">Read the Bible in one year</div>
+      <div class="bible-meta" id="biblePlanLabel">Read the Bible twice</div>
       <div class="bible-date-row calnav">
         <button id="biblePrev" aria-label="Previous reading day">&#8249;</button>
         <input id="bibleDate" type="date" aria-label="Reading date">
@@ -218,7 +218,7 @@ button.tab{width:clamp(52px,calc((100vw - 24px)/5),70px)}
     <div class="card">
       <div class="bible-summary"><h2 id="bibleYearLabel" style="margin:0">Yearly progress</h2><b id="bibleYearCount">—</b></div>
       <div class="bible-progress" role="progressbar" aria-label="Annual reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bibleYearProgress"><span></span></div>
-      <div class="note" id="bibleYearDetail" style="margin:0">1,189 chapters</div>
+      <div class="note" id="bibleYearDetail" style="margin:0">2,378 chapter readings</div>
     </div>
     <div id="bibleChapters" aria-live="polite"><div class="card empty">Open the Bible tab to load reading.</div></div>
     <div class="bible-legal">Scripture taken from the New King James Version®. Copyright © 1982 by Thomas Nelson. Used by permission. All rights reserved.</div>
@@ -988,8 +988,10 @@ document.getElementById("medJumpGo").addEventListener("click", function(){
   document.getElementById("medJumpPanel").hidden = true;
 });
 
-// ---------- Bible reading: calendar-year plan, with private per-day chapter completion ----------
+// ---------- Bible reading: two complete readings per plan year, with private per-day completion ----------
 var BIBLE_TOTAL = 1189;
+var BIBLE_PLAN_TOTAL = BIBLE_TOTAL * 2;
+var BIBLE_FIRST_DAY = "2026-12-25";
 var BIBLE_BOOKS = [["Genesis",50],["Exodus",40],["Leviticus",27],["Numbers",36],["Deuteronomy",34],["Joshua",24],["Judges",21],["Ruth",4],["1 Samuel",31],["2 Samuel",24],["1 Kings",22],["2 Kings",25],["1 Chronicles",29],["2 Chronicles",36],["Ezra",10],["Nehemiah",13],["Esther",10],["Job",42],["Psalms",150],["Proverbs",31],["Ecclesiastes",12],["Song of Solomon",8],["Isaiah",66],["Jeremiah",52],["Lamentations",5],["Ezekiel",48],["Daniel",12],["Hosea",14],["Joel",3],["Amos",9],["Obadiah",1],["Jonah",4],["Micah",7],["Nahum",3],["Habakkuk",3],["Zephaniah",3],["Haggai",2],["Zechariah",14],["Malachi",4],["Matthew",28],["Mark",16],["Luke",24],["John",21],["Acts",28],["Romans",16],["1 Corinthians",16],["2 Corinthians",13],["Galatians",6],["Ephesians",6],["Philippians",4],["Colossians",4],["1 Thessalonians",5],["2 Thessalonians",3],["1 Timothy",6],["2 Timothy",4],["Titus",3],["Philemon",1],["Hebrews",13],["James",5],["1 Peter",5],["2 Peter",3],["1 John",5],["2 John",1],["3 John",1],["Jude",1],["Revelation",22]];
 var bibleCatalog = [];
 BIBLE_BOOKS.forEach(function(book){ for(var i=1;i<=book[1];i++) bibleCatalog.push({id:bibleCatalog.length+1,book:book[0],chapter:i}); });
@@ -999,10 +1001,19 @@ var biblePreview = typeof BIBLE_PREVIEW_ROWS !== "undefined";
 var biblePreviewProgress = biblePreview ? load("bible_preview_progress_v1", []) : [];
 function bibleEl(id){ return document.getElementById(id); }
 function biblePlan(day){
-  var p=day.split("-").map(Number), y=p[0], start=Date.UTC(y,0,1), end=Date.UTC(y+1,0,1);
-  var idx=Math.round((Date.UTC(y,p[1]-1,p[2])-start)/86400000), days=Math.round((end-start)/86400000);
-  var lo=Math.floor(idx*BIBLE_TOTAL/days), hi=Math.floor((idx+1)*BIBLE_TOTAL/days);
-  return { year:y, day:idx+1, days:days, chapters:bibleCatalog.slice(lo,hi) };
+  var p=day.split("-").map(Number), y=Math.max(2027,p[0]);
+  var startKey=y===2027?BIBLE_FIRST_DAY:y+"-01-01", endKey=(y+1)+"-01-01";
+  var start=Date.parse(startKey+"T00:00:00Z"), end=Date.parse(endKey+"T00:00:00Z");
+  var idx=Math.round((Date.parse(day+"T00:00:00Z")-start)/86400000), days=Math.round((end-start)/86400000);
+  var chapters=[];
+  if(idx>=0&&idx<days){
+    var lo=Math.floor(idx*BIBLE_PLAN_TOTAL/days), hi=Math.floor((idx+1)*BIBLE_PLAN_TOTAL/days);
+    for(var n=lo;n<hi;n++){
+      var c=bibleCatalog[n%BIBLE_TOTAL];
+      chapters.push({id:c.id,book:c.book,chapter:c.chapter,pass:Math.floor(n/BIBLE_TOTAL)+1});
+    }
+  }
+  return { year:y, day:idx+1, days:days, startKey:startKey, endKey:endKey, active:chapters.length>0, chapters:chapters };
 }
 function bibleProgress(id, value){
   var val=Math.max(0,Math.min(100,value||0)), el=bibleEl(id);
@@ -1014,15 +1025,16 @@ function bibleRenderHeader(){
   var percent=plan.chapters.length ? 100*read/plan.chapters.length : 0;
   bibleEl("bibleDayTitle").textContent = dayLabel(bibleDay);
   bibleEl("bibleDate").value=bibleDay;
-  bibleEl("biblePlanLabel").textContent="One-year reading plan · Day "+plan.day+" of "+plan.days;
-  bibleEl("bibleDayCount").textContent=bibleResultReady ? read+" of "+plan.chapters.length+" chapters read" : plan.chapters.length+" assigned chapters";
+  var pass=plan.active?(plan.chapters[0].pass===plan.chapters[plan.chapters.length-1].pass?"Reading "+plan.chapters[0].pass+" of 2":"Finish reading 1 · Begin reading 2"):"";
+  bibleEl("biblePlanLabel").textContent=plan.active?"Read the Bible twice · Day "+plan.day+" of "+plan.days+" · "+pass:"2027 plan begins December 25, 2026";
+  bibleEl("bibleDayCount").textContent=!plan.active?"No assigned chapters":bibleResultReady ? read+" of "+plan.chapters.length+" chapters read" : plan.chapters.length+" assigned chapters";
   bibleEl("bibleDayPercent").textContent=bibleResultReady ? Math.round(percent)+"%" : "—";
   bibleProgress("bibleDayProgress",percent);
-  bibleEl("bibleYearLabel").textContent=plan.year+" progress";
+  bibleEl("bibleYearLabel").textContent=plan.year+" plan progress";
   var annual=(bibleAnnualYear===String(plan.year)) ? bibleAnnual : null;
-  bibleEl("bibleYearCount").textContent=annual===null ? "—" : (Math.round(annual/BIBLE_TOTAL*100)+"%");
-  bibleEl("bibleYearDetail").textContent=annual===null ? "1,189 chapters in this plan" : annual+" of 1,189 chapters read";
-  bibleProgress("bibleYearProgress",annual===null?0:annual/BIBLE_TOTAL*100);
+  bibleEl("bibleYearCount").textContent=annual===null ? "—" : (Math.round(annual/BIBLE_PLAN_TOTAL*100)+"%");
+  bibleEl("bibleYearDetail").textContent=annual===null ? "2,378 chapter readings in this plan" : annual.toLocaleString()+" of 2,378 chapter readings completed";
+  bibleProgress("bibleYearProgress",annual===null?0:annual/BIBLE_PLAN_TOTAL*100);
   bibleEl("bibleRefs").replaceChildren();
   plan.chapters.forEach(function(c){
     var b=document.createElement("button"); b.type="button"; b.className="bible-ref"+(bibleCompleted.has(c.id)?" on":"");
@@ -1037,6 +1049,7 @@ function bibleSetMessage(message){ bibleEl("bibleNotice").textContent=message||"
 function bibleRenderChapters(){
   var wrapper=bibleEl("bibleChapters"); wrapper.replaceChildren();
   var plan=biblePlan(bibleDay);
+  if(!plan.active){var notStarted=document.createElement("div");notStarted.className="card empty";notStarted.textContent="Your reading plan starts December 25, 2026.";wrapper.appendChild(notStarted);return;}
   if(bibleLoading){var loading=document.createElement("div");loading.className="card empty";loading.textContent="Loading assigned chapters…";wrapper.appendChild(loading);return;}
   if(!bibleResultReady){var unavailable=document.createElement("div");unavailable.className="card empty";unavailable.textContent="Scripture is not available yet.";var retry=document.createElement("button");retry.type="button";retry.className="linkbtn";retry.textContent="Try again";retry.onclick=function(){bibleLoad(true);};unavailable.appendChild(retry);wrapper.appendChild(unavailable);return;}
   plan.chapters.forEach(function(c){
@@ -1060,20 +1073,37 @@ function bibleRenderChapters(){
 }
 function bibleRefreshNotice(){
   if(!bibleResultReady)return;
-  var count=bibleCompleted.size, total=biblePlan(bibleDay).chapters.length;
+  var plan=biblePlan(bibleDay), count=bibleCompleted.size, total=plan.chapters.length;
+  if(!plan.active)return;
   if(biblePreview){bibleSetMessage("Preview only · progress is stored on this device, not in Supabase.");return;}
   if(bibleDay>dayKey(Date.now())){bibleSetMessage("You can read ahead; completion becomes available on the assigned date.");return;}
   var checked=isDone(bibleDay,"bible");
-  if(count===total&&checked)bibleSetMessage("Today's reading is complete and the daily checklist is checked.");
+  if(count===total&&checked)bibleSetMessage("This day's reading is complete and the daily checklist is checked.");
   else if(count===total)bibleSetMessage("All chapters read. The daily checklist can be checked from Home or Calendar.");
   else if(checked)bibleSetMessage("This date is already checked in your daily checklist.");
   else bibleSetMessage("");
 }
-async function bibleFetchYear(year){
-  if(biblePreview){return biblePreviewProgress.filter(function(r){return r.day.slice(0,4)===String(year);}).length;}
-  var r=await sb.from("bible_reading_progress").select("chapter_id",{count:"exact",head:true}).gte("day",year+"-01-01").lt("day",(year+1)+"-01-01");
-  if(r.error)throw new Error(r.error.message);
-  return r.count||0;
+async function bibleFetchYear(plan){
+  // Count only chapters actually assigned to the selected plan, including the December head start.
+  // A completed chapter counts again on the date it is assigned during the second pass.
+  var records=[];
+  if(biblePreview)records=biblePreviewProgress;
+  else{
+    var from=0, step=1000;
+    while(true){
+      var r=await sb.from("bible_reading_progress").select("day,chapter_id").gte("day",plan.startKey).lt("day",plan.endKey).order("day").order("chapter_id").range(from,from+step-1);
+      if(r.error)throw new Error(r.error.message);
+      records=records.concat(r.data);
+      if(r.data.length<step)break;
+      from+=step;
+    }
+  }
+  var assignedByDay={};
+  return records.filter(function(r){
+    if(r.day<plan.startKey||r.day>=plan.endKey)return false;
+    if(!assignedByDay[r.day])assignedByDay[r.day]=new Set(biblePlan(r.day).chapters.map(function(c){return c.id;}));
+    return assignedByDay[r.day].has(r.chapter_id);
+  }).length;
 }
 async function bibleLoad(force){
   if(!signedIn||bibleSaving)return;
@@ -1081,6 +1111,7 @@ async function bibleLoad(force){
   var token=++bibleRequest, day=bibleDay, plan=biblePlan(day), ids=plan.chapters.map(function(c){return c.id;});
   bibleInitialized=true;bibleLoading=true;bibleResultReady=false;bibleCompleted=new Set();bibleRows=[];
   if(bibleAnnualYear!==String(plan.year)){bibleAnnual=null;bibleAnnualYear=String(plan.year);}
+  if(!plan.active){bibleLoading=false;bibleSetMessage("");bibleRenderHeader();bibleRenderChapters();return;}
   bibleSetMessage("");bibleRenderHeader();bibleRenderChapters();
   try{
     var verses, progress;
@@ -1097,11 +1128,11 @@ async function bibleLoad(force){
       verses=results[0].data;progress=results[1].data;
     }
     if(token!==bibleRequest||!signedIn)return;
-    // A selected day contains three or four chapters, fewer than Supabase's default 1,000-row limit.
+    // A selected day contains six or seven consecutive chapters, below the 1,000-row limit.
     if(!ids.every(function(id){return verses.some(function(r){return r.chapter_id===id;});}))throw new Error("The database is missing assigned chapters. Import the supplied NKJV CSV first.");
     bibleRows=verses;bibleCompleted=new Set(progress.filter(function(r){return ids.includes(r.chapter_id);}).map(function(r){return r.chapter_id;}));
     bibleLoading=false;bibleResultReady=true;bibleRenderHeader();bibleRenderChapters();bibleRefreshNotice();
-    try{var annual=await bibleFetchYear(plan.year);if(token===bibleRequest&&signedIn&&!bibleSaving){bibleAnnual=annual;bibleAnnualYear=String(plan.year);bibleRenderHeader();}}catch(err){if(token===bibleRequest)bibleEl("bibleYearDetail").textContent="Annual progress could not be loaded.";}
+    try{var annual=await bibleFetchYear(plan);if(token===bibleRequest&&signedIn&&!bibleSaving){bibleAnnual=annual;bibleAnnualYear=String(plan.year);bibleRenderHeader();}}catch(err){if(token===bibleRequest)bibleEl("bibleYearDetail").textContent="Annual progress could not be loaded.";}
   }catch(err){
     if(token!==bibleRequest)return;
     bibleLoading=false;bibleResultReady=false;bibleRenderHeader();bibleRenderChapters();bibleSetMessage("Could not load the reading: "+err.message);
@@ -1134,7 +1165,7 @@ async function bibleToggleChapter(id,button){
     if(nowAll&&!isDone(day,"bible"))await toggleItem("bible",day);
     else if(formerlyAll&&!nowAll&&isDone(day,"bible"))await toggleItem("bible",day);
     if(token!==bibleRequest||!signedIn)return;
-    try{var latestAnnual=await bibleFetchYear(plan.year);if(token===bibleRequest&&signedIn){bibleAnnual=latestAnnual;bibleAnnualYear=String(plan.year);}}catch(err){bibleAnnual=null;}
+    try{var latestAnnual=await bibleFetchYear(plan);if(token===bibleRequest&&signedIn){bibleAnnual=latestAnnual;bibleAnnualYear=String(plan.year);}}catch(err){bibleAnnual=null;}
     bibleRefreshNotice();
   }catch(err){showToast("Could not save chapter: "+err.message);}
   finally{
